@@ -703,23 +703,98 @@ const basemapSources = {
 document.addEventListener('DOMContentLoaded', () => {
   initMap();
   setupUIEventListeners();
+  setupOrbitFullscreenControls();
+  setupRadialSpikeEffect();
   renderRegistryTable();
+  if (cadastralData && cadastralData.features && cadastralData.features.length > 0) {
+    selectParcel(cadastralData.features[0], true);
+  }
+  handleUrlDeepLink();
 });
 
+function handleUrlDeepLink() {
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('view');
+  if (!view) return;
+
+  if (view === 'map' || view === 'parcel' || view === 'location') {
+    window.expandOrbitViewer();
+  } else if (view === 'explorer') {
+    document.getElementById('gis-explorer')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+
+  if (map) {
+    map.jumpTo({
+      center: DEFAULT_CADASTRE_CENTER,
+      zoom: 16.3,
+      pitch: 58,
+      bearing: 30
+    });
+  }
+
+  if (view === 'parcel') {
+    if (cadastralData && cadastralData.features && cadastralData.features.length > 0) {
+      selectParcel(cadastralData.features[0]);
+    }
+  } else if (view === 'modal') {
+    const regModal = document.getElementById('ulpin-registry-modal');
+    const mintPanel = document.getElementById('mint-ulpin-panel');
+    if (regModal) regModal.classList.remove('hidden');
+    if (mintPanel) mintPanel.classList.remove('hidden');
+    const coordsEl = document.getElementById('mint-coords');
+    if (coordsEl) coordsEl.value = '73.71802, 18.59104';
+    const distEl = document.getElementById('mint-district');
+    if (distEl) distEl.value = 'Pune, Haveli Taluka';
+    const survEl = document.getElementById('mint-survey');
+    if (survEl) survEl.value = 'Gat 142/3-B';
+    const ownerEl = document.getElementById('mint-owner');
+    if (ownerEl) ownerEl.value = 'Rajesh V. Patil & Family';
+    const areaEl = document.getElementById('mint-area');
+    if (areaEl) areaEl.value = '8,450 m² (2.08 Acres)';
+  } else if (view === 'location') {
+    const locDrawer = document.getElementById('location-inspector');
+    const parcelDrawer = document.getElementById('parcel-inspector');
+    if (parcelDrawer) parcelDrawer.classList.add('closed');
+    if (locDrawer) locDrawer.classList.remove('closed');
+    document.getElementById('loc-name').textContent = 'Connaught Place, New Delhi';
+    document.getElementById('loc-village').textContent = 'Barakhamba / Connaught Place Locality';
+    document.getElementById('loc-tehsil').textContent = 'Chanakyapuri Tehsil';
+    document.getElementById('loc-district-state').textContent = 'New Delhi District, National Capital Territory of Delhi';
+    document.getElementById('loc-pincode').textContent = 'PIN 110001';
+    document.getElementById('loc-coords').textContent = '77.20902° E, 28.61394° N';
+    document.getElementById('loc-elevation').textContent = '~216 m MSL';
+    const computedEl = document.getElementById('loc-computed-ulpin');
+    if (computedEl) computedEl.textContent = 'IN-DL-7720-2861-419';
+  } else if (view === 'registry') {
+    const regModal = document.getElementById('ulpin-registry-modal');
+    if (regModal) regModal.classList.remove('hidden');
+    const mintPanel = document.getElementById('mint-ulpin-panel');
+    if (mintPanel) mintPanel.classList.add('hidden');
+    if (typeof renderRegistryTable === 'function') renderRegistryTable();
+  }
+}
+
 function initMap() {
+  if (typeof maplibregl === 'undefined') {
+    console.warn('MapLibre GL not loaded from CDN yet, running in headless/offline safe mode');
+    return;
+  }
   map = new maplibregl.Map({
     container: 'map',
     style: basemapSources.satellite,
     center: DEFAULT_CADASTRE_CENTER,
-    zoom: 16.3,
+    zoom: 16.0,
     pitch: 58,
     bearing: 30,
     antialias: true,
     maxPitch: 82
   });
 
+  // Global map reference
+  window.map = map;
+
   // Navigation & Scale Controls
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
   // Track Telemetry
@@ -927,6 +1002,15 @@ function setupMapInteractions() {
 
   // Click on Map
   map.on('click', (e) => {
+    const workbench = document.getElementById('gis-workbench');
+    const isFullscreen = workbench && workbench.classList.contains('fullscreen-orbit');
+
+    // In embedded Orbit Viewer mode, clicking the Orbit Viewer expands into Fullscreen with all GIS layers
+    if (!isFullscreen) {
+      window.expandOrbitViewer();
+      return;
+    }
+
     // 1. Check if clicked on a known parcel
     const parcelFeatures = map.queryRenderedFeatures(e.point, {
       layers: ['parcels-3d-extrusion', 'parcels-2d-fill'].filter(id => map.getLayer(id))
@@ -937,8 +1021,8 @@ function setupMapInteractions() {
       selectParcel(parcelFeatures[0]);
       closeLocationDrawer();
     } else {
-      // 2. User clicked ANY other point on the map in India!
-      // Trigger Location Intelligence & reverse geocoding
+      // 2. User clicked ANY other point on the map in India or Earth!
+      // Trigger Location Intelligence & reverse geocoding + Indian border verification
       handleMapGroundClick(e.lngLat);
     }
   });
@@ -1192,20 +1276,34 @@ function closeLocationDrawer() {
 /**
  * Select a registered cadastral parcel and display its unified dossier
  */
-function selectParcel(feature) {
+function selectParcel(feature, skipFly = false) {
   const props = feature.properties;
   selectedParcelId = feature.id;
 
   // Highlight on map: smoothly pan & tilt towards parcel
   const center = getFeatureCenter(feature);
-  map.flyTo({
-    center: center,
-    zoom: 17.2,
-    pitch: 65,
-    bearing: map.getBearing() + 15,
-    duration: 1800,
-    essential: true
-  });
+  if (!skipFly) {
+    try {
+      if (map) {
+        map.flyTo({
+          center: center,
+          zoom: 17.2,
+          pitch: 65,
+          bearing: (typeof map.getBearing === 'function' ? map.getBearing() : 0) + 15,
+          duration: 1800,
+          essential: true
+        });
+      }
+    } catch (e) {}
+  }
+
+  // Update embedded Orbit Viewer Location Strip too
+  const derivedEl = document.getElementById('derivedUlpin');
+  const reverseEl = document.getElementById('reverseGeocodeText');
+  const hubTitleEl = document.getElementById('mapHubTitle');
+  if (derivedEl) derivedEl.textContent = props.ulpin;
+  if (reverseEl) reverseEl.textContent = `${props.village}, ${props.district}, ${props.state || 'India'} • ${props.landuse}`;
+  if (hubTitleEl) hubTitleEl.textContent = `ORBIT VIEW: ${(props.district || props.village || 'INDIA').toUpperCase()}`;
 
   // Populate Drawer
   document.getElementById('inspector-ulpin').textContent = props.ulpin;
@@ -1258,9 +1356,10 @@ function selectParcel(feature) {
     badgeSub.textContent = 'Clear title with verified 7/12 RoR records';
   }
 
-  // Open Drawer
+  // Open Drawer (ensure Location Inspector stays closed so right-column card or left drawer shows cleanly)
+  document.getElementById('location-inspector')?.classList.add('closed');
   const drawer = document.getElementById('parcel-inspector');
-  drawer.classList.remove('closed');
+  if (drawer) drawer.classList.remove('closed');
 }
 
 function getFeatureCenter(feature) {
@@ -1279,7 +1378,7 @@ function getFeatureCenter(feature) {
  * - Stage 1: Pulls back into space orbit over the entire Indian subcontinent
  * - Stage 2: Executes a high-speed curved descent directly down into the target location
  */
-function startEarthFlyIn(targetCoords = null, targetZoom = 16.5, targetPitch = 62, targetBearing = 38) {
+function startEarthFlyIn(targetCoords = null, targetZoom = 16.5, targetPitch = 62, targetBearing = 38, immediateDescent = false) {
   // Determine target coordinates
   let destination = targetCoords;
 
@@ -1291,13 +1390,31 @@ function startEarthFlyIn(targetCoords = null, targetZoom = 16.5, targetPitch = 6
       destination = [currentInspectedLocation.lng, currentInspectedLocation.lat];
     } else {
       const c = map.getCenter();
-      destination = [c.lng, c.lat];
+      if (Math.abs(c.lng - SPACE_CENTER[0]) < 1.0 && Math.abs(c.lat - SPACE_CENTER[1]) < 1.0) {
+        destination = DEFAULT_CADASTRE_CENTER;
+      } else {
+        destination = [c.lng, c.lat];
+      }
     }
   }
 
   // Close open drawers during orbital flight
-  document.getElementById('parcel-inspector').classList.add('closed');
-  document.getElementById('location-inspector').classList.add('closed');
+  document.getElementById('parcel-inspector')?.classList.add('closed');
+  document.getElementById('location-inspector')?.classList.add('closed');
+
+  if (immediateDescent) {
+    // Already in space orbit from 3D revolving Earth model: plunge directly down into target location!
+    map.flyTo({
+      center: destination,
+      zoom: targetZoom,
+      pitch: targetPitch,
+      bearing: targetBearing,
+      duration: 5800,
+      curve: 1.5,
+      essential: true
+    });
+    return;
+  }
 
   // Stage 1: Ascend into low Earth orbit above India (matching frame 0 of Earth Studio video)
   map.flyTo({
@@ -1323,6 +1440,13 @@ function startEarthFlyIn(targetCoords = null, targetZoom = 16.5, targetPitch = 6
   }, 2700);
 }
 
+// Global exports for 3D Stage & Automation
+window.startEarthFlyIn = startEarthFlyIn;
+window.INDIA_HUBS = INDIA_HUBS;
+window.selectParcel = selectParcel;
+window.cadastralData = cadastralData;
+window.handleMapGroundClick = handleMapGroundClick;
+
 // Telemetry status bar update
 function updateTelemetry() {
   if (!map) return;
@@ -1331,9 +1455,14 @@ function updateTelemetry() {
   const bearing = Math.round(map.getBearing());
   const zoom = map.getZoom().toFixed(1);
 
-  document.getElementById('tel-coords').textContent = `${center.lng.toFixed(4)}° E, ${center.lat.toFixed(4)}° N`;
-  document.getElementById('tel-pitch').textContent = `${pitch}° / ${bearing}°`;
-  document.getElementById('tel-zoom').textContent = zoom;
+  const telCoords = document.getElementById('tel-coords');
+  const telPitch = document.getElementById('tel-pitch');
+  const telZoom = document.getElementById('tel-zoom');
+  const hudCoords = document.getElementById('hudCoords');
+  if (telCoords) telCoords.textContent = `${center.lng.toFixed(4)}° E, ${center.lat.toFixed(4)}° N`;
+  if (telPitch) telPitch.textContent = `${pitch}° / ${bearing}°`;
+  if (telZoom) telZoom.textContent = `Z:${zoom}`;
+  if (hudCoords) hudCoords.textContent = `${center.lat.toFixed(4)}° N, ${center.lng.toFixed(4)}° E`;
 }
 
 /**
@@ -1426,6 +1555,7 @@ function renderRegistryTable() {
 // Global functions for inline table button actions
 window.flyToRegistryParcel = function (featureId, coords) {
   document.getElementById('ulpin-registry-modal').classList.add('hidden');
+  window.expandOrbitViewer();
   const feat = cadastralData.features.find(f => f.id === featureId);
   if (feat) {
     selectedParcelId = featureId;
@@ -1557,8 +1687,9 @@ function setupUIEventListeners() {
     }
   });
 
-  // Universal Earth Fly-In Button (Header)
+  // Universal Earth Fly-In Button (Fullscreen Top Bar)
   document.getElementById('btn-earth-flyby')?.addEventListener('click', () => {
+    window.expandOrbitViewer();
     startEarthFlyIn();
   });
 
@@ -1606,12 +1737,12 @@ function setupUIEventListeners() {
 
   // Basemap Switcher
   document.querySelectorAll('.basemap-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       document.querySelectorAll('.basemap-btn').forEach(b => b.classList.remove('active'));
-      e.target.classList.add('active');
+      btn.classList.add('active');
 
-      const styleKey = e.target.dataset.style;
-      if (basemapSources[styleKey]) {
+      const styleKey = btn.dataset.style;
+      if (basemapSources[styleKey] && map) {
         currentBasemap = styleKey;
         map.setStyle(basemapSources[styleKey]);
         map.once('style.load', () => {
@@ -1675,7 +1806,7 @@ function setupUIEventListeners() {
       } else if (preset === 'orbit-view') {
         map.flyTo({ center: map.getCenter(), zoom: 15.6, pitch: 72, bearing: map.getBearing() + 120, duration: 2500 });
       } else if (preset === 'space-view') {
-        map.flyTo({ center: SPACE_CENTER, zoom: 3, pitch: 0, bearing: 0, duration: 3000 });
+        if (map) map.flyTo({ center: SPACE_CENTER, zoom: 2.2, pitch: 0, bearing: 0, duration: 2500 });
       } else if (preset === 'top-down') {
         map.flyTo({ center: map.getCenter(), zoom: map.getZoom(), pitch: 0, bearing: 0, duration: 1500 });
       }
@@ -1789,6 +1920,255 @@ function setupUIEventListeners() {
 
   // Dismiss Toast
   document.getElementById('dismiss-toast')?.addEventListener('click', () => {
-    document.getElementById('intro-toast').style.display = 'none';
+    const toast = document.getElementById('intro-toast');
+    if (toast) toast.style.display = 'none';
+  });
+}
+
+// ==========================================================================
+// Orbit Viewer Fullscreen Expansion & Neo-Brutalist Landing Integration
+// ==========================================================================
+
+window.expandOrbitViewer = function () {
+  const workbench = document.getElementById('gis-workbench');
+  if (!workbench) return;
+  workbench.classList.add('fullscreen-orbit');
+  document.body.classList.add('orbit-fullscreen-open');
+
+  if (map) {
+    requestAnimationFrame(() => map.resize());
+    setTimeout(() => map.resize(), 250);
+  }
+};
+
+window.collapseOrbitViewer = function () {
+  const workbench = document.getElementById('gis-workbench');
+  if (!workbench) return;
+  workbench.classList.remove('fullscreen-orbit');
+  document.body.classList.remove('orbit-fullscreen-open');
+
+  // Ensure Dossier stays cleanly visible in embedded Right Column
+  const parcelDrawer = document.getElementById('parcel-inspector');
+  const locDrawer = document.getElementById('location-inspector');
+  if (parcelDrawer && locDrawer && parcelDrawer.classList.contains('closed') && locDrawer.classList.contains('closed')) {
+    parcelDrawer.classList.remove('closed');
+  }
+
+  if (map) {
+    requestAnimationFrame(() => map.resize());
+    setTimeout(() => map.resize(), 250);
+  }
+};
+
+function setupOrbitFullscreenControls() {
+  const viewport = document.getElementById('orbit-viewer-viewport');
+  if (viewport) {
+    let downPos = null;
+    viewport.addEventListener('mousedown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+    viewport.addEventListener('click', (e) => {
+      const workbench = document.getElementById('gis-workbench');
+      if (!workbench || workbench.classList.contains('fullscreen-orbit')) return;
+      if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      window.expandOrbitViewer();
+    });
+  }
+
+  // Escape exits Fullscreen Orbit Viewer
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('ulpin-registry-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        return;
+      }
+      const workbench = document.getElementById('gis-workbench');
+      if (workbench && workbench.classList.contains('fullscreen-orbit')) {
+        window.collapseOrbitViewer();
+      }
+    }
+  });
+}
+
+window.launchOrbitalExplorer = function (hubKey = 'jamshedpur') {
+  if (typeof window.nudgeGlbSpin === 'function') {
+    window.nudgeGlbSpin(50);
+  }
+  window.expandOrbitViewer();
+
+  const hub = INDIA_HUBS[hubKey] || INDIA_HUBS.jamshedpur;
+  const hubSelect = document.getElementById('india-hub-select');
+  if (hubSelect && INDIA_HUBS[hubKey]) hubSelect.value = hubKey;
+
+  const hubTitle = document.getElementById('mapHubTitle');
+  if (hubTitle) hubTitle.textContent = `ORBIT VIEW: ${hub.name.toUpperCase()}`;
+
+  setTimeout(() => {
+    if (map) startEarthFlyIn(hub.coords, hub.zoom, hub.pitch, hub.bearing);
+  }, 180);
+};
+
+window.flyHubFromExplorer = function (hubKey) {
+  const hub = INDIA_HUBS[hubKey];
+  if (!hub) return;
+
+  // Highlight hub pill button
+  document.querySelectorAll('#gis-explorer .hub-chip').forEach(btn => {
+    const isMatch = btn.textContent.trim().toLowerCase().includes(hubKey) ||
+      (hubKey === 'delhi' && btn.textContent.includes('Delhi'));
+    btn.classList.toggle('bg-vibrant-lime', isMatch);
+    btn.classList.toggle('bg-light-surface-container', !isMatch);
+  });
+
+  const hubSelect = document.getElementById('india-hub-select');
+  if (hubSelect) hubSelect.value = hubKey;
+
+  const hubTitle = document.getElementById('mapHubTitle');
+  if (hubTitle) hubTitle.textContent = `FLY-IN ➔ ${hub.name.toUpperCase()}`;
+
+  const derivedEl = document.getElementById('derivedUlpin');
+  if (derivedEl) derivedEl.textContent = generateStandardULPIN(hub.coords[0], hub.coords[1]);
+  const reverseEl = document.getElementById('reverseGeocodeText');
+  if (reverseEl) reverseEl.textContent = `${hub.name} Metropolitan Jurisdiction • Live Spatial Telemetry`;
+
+  if (map) {
+    startEarthFlyIn(hub.coords, hub.zoom, hub.pitch, hub.bearing);
+  }
+};
+
+window.mapZoomDelta = function (delta) {
+  if (!map) return;
+  map.easeTo({
+    zoom: Math.max(2, Math.min(20, map.getZoom() + delta)),
+    duration: 400
+  });
+};
+
+window.selectSampleParcel = function (featureIndex) {
+  if (!cadastralData || !cadastralData.features || !cadastralData.features[featureIndex]) return;
+  selectParcel(cadastralData.features[featureIndex]);
+};
+
+window.openRegisterFromStrip = function () {
+  const regModal = document.getElementById('ulpin-registry-modal');
+  const mintPanel = document.getElementById('mint-ulpin-panel');
+  if (regModal) regModal.classList.remove('hidden');
+  if (mintPanel) mintPanel.classList.remove('hidden');
+  if (map) {
+    const c = map.getCenter();
+    const coordsEl = document.getElementById('mint-coords');
+    if (coordsEl) coordsEl.value = `${c.lng.toFixed(5)}, ${c.lat.toFixed(5)}`;
+  }
+};
+
+function runSearchQuery(qRaw) {
+  const q = (qRaw || '').trim().toLowerCase();
+  if (!q) return;
+
+  const match = cadastralData.features.find(f => {
+    const p = f.properties;
+    return p.ulpin.toLowerCase().includes(q) ||
+      p.survey_no.toLowerCase().includes(q) ||
+      p.owner.toLowerCase().includes(q) ||
+      p.village.toLowerCase().includes(q) ||
+      p.district.toLowerCase().includes(q) ||
+      (p.state && p.state.toLowerCase().includes(q));
+  });
+
+  if (match) {
+    selectParcel(match);
+    return;
+  }
+
+  // Check hub aliases
+  const hubKey = Object.keys(INDIA_HUBS).find(k =>
+    k.includes(q) || INDIA_HUBS[k].name.toLowerCase().includes(q)
+  );
+  if (hubKey) {
+    window.flyHubFromExplorer(hubKey);
+    return;
+  }
+
+  // Otherwise fallback to live Nominatim India search
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&q=${encodeURIComponent(q)}`)
+    .then(r => r.ok ? r.json() : [])
+    .then(results => {
+      if (results && results.length > 0 && map) {
+        const lng = parseFloat(results[0].lon);
+        const lat = parseFloat(results[0].lat);
+        startEarthFlyIn([lng, lat], 16.2, 60, 30);
+        setTimeout(() => handleMapGroundClick({ lng, lat }), 4000);
+      }
+    })
+    .catch(() => {});
+}
+
+window.submitHeroUlpinSearch = function () {
+  const form = document.getElementById('ulpinForm');
+  const btn = document.getElementById('ulpinSubmitBtn');
+  const icon = document.getElementById('ulpinBtnIcon');
+  const input = document.getElementById('ulpinInput');
+  if (!form || !input || !input.value.trim()) {
+    input?.focus();
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  if (icon) icon.textContent = 'loop';
+  form.classList.add('load');
+
+  setTimeout(() => {
+    form.classList.remove('load');
+    form.classList.add('submit');
+    runSearchQuery(input.value);
+
+    const explorer = document.getElementById('gis-explorer');
+    if (explorer) explorer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setTimeout(() => {
+      form.classList.remove('submit');
+      if (icon) icon.textContent = 'arrow_forward';
+      if (btn) btn.disabled = false;
+    }, 1200);
+  }, 650);
+};
+
+window.submitExplorerSearch = function () {
+  const input = document.getElementById('ulpin-search');
+  const suggestions = document.getElementById('search-suggestions');
+  if (suggestions) suggestions.classList.add('hidden');
+  if (!input || !input.value.trim()) {
+    input?.focus();
+    return;
+  }
+  runSearchQuery(input.value);
+};
+
+function setupRadialSpikeEffect() {
+  const clickEffect = document.getElementById('clickEffect');
+  if (!clickEffect) return;
+  let animationInProgress = false;
+  let animationId = null;
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('.spike-trigger, button, a, label');
+    if (!trigger) return;
+
+    if (animationInProgress) {
+      clearTimeout(animationId);
+      clickEffect.classList.remove('effect');
+      void clickEffect.offsetWidth;
+    }
+
+    clickEffect.style.top = e.clientY + 'px';
+    clickEffect.style.left = e.clientX + 'px';
+    clickEffect.classList.add('effect');
+    animationInProgress = true;
+
+    animationId = setTimeout(() => {
+      clickEffect.classList.remove('effect');
+      animationInProgress = false;
+    }, 750);
   });
 }

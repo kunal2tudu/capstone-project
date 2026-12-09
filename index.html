@@ -3,634 +3,997 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Land Stack 3D | Integrated GIS-Based Digital Public Infrastructure</title>
+  <title>Land Stack — 3D GIS Digital Public Infrastructure</title>
   <meta name="description" content="Parcel-centric 3D GIS platform using ULPIN (Bhu-Aadhaar) to unify cadastral maps, Record of Rights, registration, property tax, and AI spatial alerts.">
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS + Neo-Brutalist Theme Config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'ink': '#1B1B23',
+            'vibrant-lime': '#BEF264',
+            'vibrant-cyan': '#22D3EE',
+            'success': '#15803D',
+            'warning': '#C2410C',
+            'light-primary': '#2A14B4',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#4338CA',
+            'light-on-primary-container': '#C1BEFF',
+            'light-secondary': '#A73A00',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FD651E',
+            'light-on-secondary-container': '#571A00',
+            'light-tertiary': '#00423C',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#005C54',
+            'light-on-tertiary-container': '#69D6C9',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FCF8FF',
+            'light-on-background': '#1B1B23',
+            'light-surface': '#FCF8FF',
+            'light-surface-dim': '#DCD8E4',
+            'light-surface-bright': '#FCF8FF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F6F2FE',
+            'light-surface-container': '#F0ECF8',
+            'light-surface-container-high': '#EAE6F3',
+            'light-surface-container-highest': '#E4E1ED',
+            'light-on-surface': '#1B1B23',
+            'light-surface-variant': '#E4E0F3',
+            'light-on-surface-variant': '#464554',
+            'light-outline': '#777586',
+            'light-outline-variant': '#C7C4D7',
+            'dark-primary': '#C3C0FF',
+            'dark-on-primary': '#1F00A4',
+            'dark-secondary': '#FFB599',
+            'dark-tertiary': '#6BD8CB',
+            'dark-error': '#FFB4AB',
+            'dark-background': '#13121B',
+            'dark-on-background': '#E4E1ED',
+            'dark-surface': '#13121B',
+            'dark-surface-bright': '#393842',
+            'dark-surface-container-lowest': '#0E0D15',
+            'dark-surface-container-low': '#1B1B23',
+            'dark-surface-container': '#1F1F27',
+            'dark-surface-container-high': '#2A2932',
+            'dark-surface-container-highest': '#35343D',
+            'dark-on-surface': '#E4E1ED',
+            'dark-surface-variant': '#464554',
+            'dark-on-surface-variant': '#C7C4D7',
+            'dark-outline': '#918FA0',
+            'dark-outline-variant': '#464554',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '64px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Sora"', 'sans-serif'],
+            'headline': ['"Sora"', 'sans-serif'],
+            'title': ['"Sora"', 'sans-serif'],
+            'body': ['"Spline Sans"', 'sans-serif'],
+            'label': ['"Sora"', 'sans-serif'],
+            'mono': ['"Space Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '800' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+            'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+            'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+          }
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=Spline+Sans:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
 
   <!-- MapLibre GL JS CSS -->
+  <link href="assets/vendor/maplibre-gl.css" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 
   <!-- App Stylesheet -->
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2">
+
+  <script>
+    (function () {
+      try {
+        const v = new URLSearchParams(window.location.search).get('view');
+        if (v) {
+          document.documentElement.classList.add('view-' + v);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-<body>
-  <!-- Header / Nav -->
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-          <polyline points="2 17 12 22 22 17"></polyline>
-          <polyline points="2 12 12 17 22 12"></polyline>
-        </svg>
-      </div>
-      <div class="brand-text">
-        <span class="brand-title">LAND STACK <span class="badge-3d">3D GIS</span></span>
-        <span class="brand-subtitle">Digital Public Infrastructure • Bhu-Aadhaar (ULPIN)</span>
-      </div>
-    </div>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-vibrant-lime selection:text-ink">
 
-    <!-- Search Bar -->
-    <div class="search-container">
-      <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="ulpin-search" placeholder="Search by ULPIN (e.g. IN-JH-8619-2272-004), Survey No, or Owner..." autocomplete="off">
-        <button id="clear-search" class="clear-btn" title="Clear">✕</button>
+  <!-- Global Radial Spike Burst Click Layer -->
+  <div id="clickEffect" class="click-effect" aria-hidden="true">
+    <div class="spike" style="--angle: 5deg; --distance: 32px"></div>
+    <div class="spike" style="--angle: 55deg; --distance: 34px"></div>
+    <div class="spike" style="--angle: 75deg; --distance: 29px"></div>
+    <div class="spike" style="--angle: 135deg; --distance: 33px"></div>
+    <div class="spike" style="--angle: 190deg; --distance: 30px"></div>
+    <div class="spike" style="--angle: 210deg; --distance: 35px"></div>
+    <div class="spike" style="--angle: 280deg; --distance: 33px"></div>
+    <div class="spike" style="--angle: 330deg; --distance: 32px"></div>
+  </div>
+
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Sticky Neo-Brutalist Navigation -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b-2 border-ink">
+      <div class="max-w-7xl mx-auto px-page-margin py-3.5 flex items-center justify-between gap-gutter-lg">
+        <a href="#top" class="flex items-center gap-2.5 spike-trigger shrink-0">
+          <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-DEFAULT bg-light-primary text-light-on-primary border-2 border-ink neo-shadow flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">layers</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-display text-title-md text-light-on-surface leading-none">LAND STACK</span>
+            <span class="hidden sm:inline font-mono text-label-sm text-light-on-surface-variant">BHU-AADHAAR 3D GIS</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6" aria-label="Primary Navigation">
+          <a href="#glb-stage" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors spike-trigger">3D Stage</a>
+          <a href="#architecture" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors spike-trigger">Architecture</a>
+          <a href="#gis-explorer" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors spike-trigger">GIS Portal</a>
+          <a href="#team" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors spike-trigger">Team</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span role="status" class="hidden lg:inline-flex bg-vibrant-lime text-ink border-2 border-ink rounded-full px-3 py-1 items-center gap-1.5">
+            <span class="font-mono text-label-sm">TRL 4 PROTOTYPE</span>
+          </span>
+
+          <button id="btn-open-registry" type="button" class="neo-btn spike-trigger bg-light-surface-container-lowest text-ink border-2 border-ink rounded-DEFAULT px-3 py-2 inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+            <span class="font-label text-label-lg hidden sm:inline">ULPINs</span>
+            <span id="registry-count-badge" class="bg-vibrant-cyan text-ink border border-ink rounded-full px-1.5 py-0.5 font-mono text-label-sm">15</span>
+          </button>
+
+          <button id="btn-hero-flyin" type="button" onclick="window.launchOrbitalExplorer('delhi')" class="neo-btn spike-trigger bg-light-primary text-light-on-primary border-2 border-ink rounded-DEFAULT px-3 sm:px-4 py-2 inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">rocket_launch</span>
+            <span class="font-label text-label-lg">Earth Fly-In</span>
+          </button>
+        </div>
       </div>
-      <div id="search-suggestions" class="search-suggestions hidden"></div>
-    </div>
+    </header>
 
-    <!-- Quick Action Controls -->
-    <div class="header-actions">
-      <!-- Existing ULPIN Registry Button -->
-      <button id="btn-open-registry" class="btn-secondary" title="Open National Directory of Existing ULPINs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <polyline points="10 9 9 9 8 9"></polyline>
-        </svg>
-        <span>Existing ULPINs</span>
-        <span class="badge-count" id="registry-count-badge">15</span>
-      </button>
+    <main id="top" class="flex-1">
+      <!-- HERO SECTION WITH TOY_PAPER_GLOBE.GLB 3D STAGE -->
+      <section class="dot-grid border-b-2 border-ink py-10 lg:py-14">
+        <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <!-- Left Column: Brief + Morphing ULPIN Lookup -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="bg-light-secondary text-light-on-secondary border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm">
+                DoLR • DILRMP 3.0 / NAKSHA
+              </span>
+              <span class="bg-vibrant-cyan text-ink border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm">
+                SDG 16 • 9 • 11
+              </span>
+            </div>
 
-      <!-- India Hubs Fly-In Dropdown -->
-      <div class="hub-select-container">
-        <select id="india-hub-select" class="hub-select" title="Execute Earth Fly-In to any Region in India">
-          <option value="">🇮🇳 Orbit Fly to Region...</option>
-          <option value="jamshedpur" selected>Jamshedpur (Jharkhand Cadastre)</option>
-          <option value="pune">Pune (Maharashtra Bhu-Naksha)</option>
-          <option value="mumbai">Mumbai (BKC / Financial Hub)</option>
-          <option value="delhi">New Delhi (National Capital)</option>
-          <option value="bengaluru">Bengaluru (Karnataka Bhoomi)</option>
-          <option value="hyderabad">Hyderabad (Telangana Dharani)</option>
-          <option value="kolkata">Kolkata (New Town / Bengal)</option>
-          <option value="jaipur">Jaipur (Rajasthan Apna Khata)</option>
-          <option value="lucknow">Lucknow (Uttar Pradesh Bhulekh)</option>
-          <option value="ahmedabad">Ahmedabad (GIFT City / Gujarat)</option>
-          <option value="chennai">Chennai (OMR Corridor)</option>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+              Parcel-Centric 3D Land Governance.
+            </h1>
+
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              Land Stack unifies siloed Revenue, Registration, Municipal, and Town Planning records under one universal <strong class="text-light-on-surface font-semibold">ULPIN (Bhu-Aadhaar)</strong> key—without replacing legacy government databases.
+            </p>
+
+            <!-- Morphing ULPIN Lookup Form -->
+            <div class="bg-light-surface-container-low border-2 border-ink rounded-md p-4 neo-shadow flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-label-sm text-light-on-surface">LIVE ULPIN / CITY LOOKUP</span>
+                <span class="font-mono text-label-sm text-light-tertiary">TRY: IN-JH-8619-2272-001</span>
+              </div>
+
+              <form id="ulpinForm" class="ls-form" onsubmit="event.preventDefault(); window.submitHeroUlpinSearch();" autocomplete="off">
+                <input id="ulpinInput" type="text" class="ls-input" placeholder="Enter ULPIN or Indian City (e.g. IN-JH-8619-2272-001)" value="IN-JH-8619-2272-001" required>
+                <span class="ls-label">ENTER ULPIN OR CITY</span>
+                <button id="ulpinSubmitBtn" type="button" aria-label="Inspect ULPIN record" onclick="window.submitHeroUlpinSearch()" class="ls-btn spike-trigger">
+                  <span id="ulpinBtnIcon" class="material-symbols-outlined ls-btn-icon" aria-hidden="true">arrow_forward</span>
+                </button>
+              </form>
+
+              <!-- India Fly-In Hub Quick Chips -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="font-mono text-label-sm text-light-on-surface-variant">FLY-IN HUBS:</span>
+                <button type="button" onclick="window.launchOrbitalExplorer('jamshedpur')" class="spike-trigger bg-light-surface-container-lowest hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Jamshedpur</button>
+                <button type="button" onclick="window.launchOrbitalExplorer('mumbai')" class="spike-trigger bg-light-surface-container-lowest hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Mumbai</button>
+                <button type="button" onclick="window.launchOrbitalExplorer('bengaluru')" class="spike-trigger bg-light-surface-container-lowest hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Bengaluru</button>
+                <button type="button" onclick="window.launchOrbitalExplorer('hyderabad')" class="spike-trigger bg-light-surface-container-lowest hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Hyderabad</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Dedicated .GLB 3D Model Stage rendering toy_paper_globe.glb -->
+          <div id="glb-stage" class="lg:col-span-6">
+            <div class="bg-dark-surface text-dark-on-surface border-2 border-ink rounded-lg neo-shadow-lg overflow-hidden flex flex-col">
+              <!-- Stage Top Bar -->
+              <div class="bg-dark-surface-container-high border-b-2 border-ink px-4 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-3 h-3 rounded-full bg-vibrant-lime border border-ink shrink-0"></span>
+                  <span class="font-mono text-label-sm text-dark-on-surface truncate" id="glbStageLabel">3D .GLB HERO STAGE • TOY_PAPER_GLOBE.GLB</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label for="glbFileInput" class="neo-btn spike-trigger bg-light-secondary-container text-ink border-2 border-ink rounded-sm px-3 py-1 font-mono text-label-sm cursor-pointer inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+                    <span>Insert .GLB</span>
+                  </label>
+                  <input id="glbFileInput" type="file" accept=".glb,.gltf" class="hidden" onchange="if(this.files && this.files[0]) window.loadCustomGlbFile(this.files[0]);">
+                </div>
+              </div>
+
+              <!-- Three.js WebGL Stage for toy_paper_globe.glb -->
+              <div id="glbViewport" class="relative w-full h-96 bg-dark-surface-container-lowest flex flex-col items-center justify-between p-4 overflow-hidden">
+                <div id="earth-canvas-container" class="relative w-full flex-1 min-h-0">
+                  <canvas id="earth-webgl-canvas" class="w-full h-full block"></canvas>
+
+                  <!-- Loading Spinner -->
+                  <div id="earth-loading-spinner" class="earth-loading-spinner">
+                    <div class="spinner-circle"></div>
+                    <span>LOADING TOY_PAPER_GLOBE.GLB...</span>
+                  </div>
+                </div>
+
+                <!-- Floating Telemetry HUD -->
+                <div class="absolute top-3 left-3 bg-dark-surface-container border-2 border-dark-outline rounded-sm px-3 py-1.5 flex items-center gap-2 pointer-events-none">
+                  <span class="material-symbols-outlined text-title-md text-vibrant-cyan" aria-hidden="true">view_in_ar</span>
+                  <span id="hudCoords" class="font-mono text-label-sm text-dark-on-surface tabular-nums">22.7268° N, 86.1924° E</span>
+                </div>
+
+                <!-- Dropzone Hint Banner -->
+                <div id="glbDropBanner" class="w-full bg-dark-surface-container border-2 border-dashed border-dark-primary rounded-DEFAULT px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-10">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="material-symbols-outlined text-title-md text-vibrant-lime shrink-0" aria-hidden="true">deployed_code</span>
+                    <span id="glbFileStatus" class="font-body text-body-sm text-dark-on-surface-variant truncate">
+                      Loading <code class="font-mono text-vibrant-lime">toy_paper_globe.glb</code>...
+                    </span>
+                  </div>
+                  <button id="btn-rotate-3d" type="button" onclick="window.toggleGlbSpin()" class="spike-trigger bg-dark-surface-container-highest text-dark-on-surface border border-dark-outline rounded-sm px-2.5 py-1 font-mono text-label-sm cursor-pointer shrink-0">
+                    Pause 3D
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI Telemetry Strip -->
+      <section class="bg-vibrant-lime border-b-2 border-ink py-5">
+        <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <div class="bg-light-surface-container-lowest border-2 border-ink rounded-DEFAULT p-4 neo-shadow flex flex-col gap-1">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">INDEXED STATES</span>
+            <span class="font-display text-headline-md text-light-on-surface tabular-nums">8 States</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border-2 border-ink rounded-DEFAULT p-4 neo-shadow flex flex-col gap-1">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">CONNECTED DEPTS</span>
+            <span class="font-display text-headline-md text-light-primary tabular-nums">6 Silos Unified</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border-2 border-ink rounded-DEFAULT p-4 neo-shadow flex flex-col gap-1">
+            <span class="font-mono text-label-sm text-light-on-surface-variant">PRIMARY KEY</span>
+            <span class="font-display text-headline-md text-light-tertiary tabular-nums">14-Digit ULPIN</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Key Architectural Innovation -->
+      <section id="architecture" class="py-section border-b-2 border-ink bg-light-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <span class="font-mono text-label-sm text-light-primary">ARCHITECTURAL INNOVATION</span>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
+                Interoperability Without Replacement
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Instead of scrapping legacy government software, Land Stack connects departments through an OpenAPI Gateway and Schema-Mapping Layer keyed by Bhu-Aadhaar.
+              </p>
+            </div>
+            <span class="bg-light-primary text-light-on-primary border-2 border-ink rounded-full px-4 py-1.5 font-mono text-label-sm self-start">
+              POSTGIS + VECTOR TILES
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-6 flex flex-col gap-3 h-full">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-DEFAULT bg-light-primary text-light-on-primary border-2 border-ink flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+                </span>
+                <span class="font-mono text-label-sm bg-light-surface-container px-2.5 py-1 rounded-full border border-ink">REVENUE</span>
+              </div>
+              <h3 class="font-title text-title-lg text-light-on-surface">7/12 RoR &amp; Mutations</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Live ownership shares, khata numbers, and mutation lineage mapped directly to parcel centroids.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-6 flex flex-col gap-3 h-full">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-DEFAULT bg-light-secondary text-light-on-secondary border-2 border-ink flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+                </span>
+                <span class="font-mono text-label-sm bg-light-surface-container px-2.5 py-1 rounded-full border border-ink">REGISTRATION</span>
+              </div>
+              <h3 class="font-title text-title-lg text-light-on-surface">Deeds &amp; Encumbrances</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Cross-references registered sale deeds, bank mortgage liens, and active court dispute flags.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-6 flex flex-col gap-3 h-full">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded-DEFAULT bg-light-tertiary text-light-on-tertiary border-2 border-ink flex items-center justify-center">
+                  <span class="material-symbols-outlined" aria-hidden="true">apartment</span>
+                </span>
+                <span class="font-mono text-label-sm bg-light-surface-container px-2.5 py-1 rounded-full border border-ink">MUNICIPAL</span>
+              </div>
+              <h3 class="font-title text-title-lg text-light-on-surface">Tax &amp; Building Sanctions</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Links property tax status and sanctioned 3D building envelopes with Town Planning zoning.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: INTERACTIVE 3D GIS & CADASTRAL EXPLORER (WITH EXPANDABLE ORBIT VIEWER) -->
+      <section id="gis-explorer" class="py-section border-b-2 border-ink bg-light-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-lg">
+
+          <!-- Explorer Header + Pan-India Fly-In Hubs Bar -->
+          <div class="bg-light-surface-container-lowest border-2 border-ink rounded-md p-4 neo-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-vibrant-cyan text-ink border-2 border-ink rounded-full px-2.5 py-0.5 font-mono text-label-sm">MAPLIBRE 3D ENGINE</span>
+                <span class="font-mono text-label-sm text-light-on-surface-variant">CLICK ORBIT VIEWER TO EXPAND FULLSCREEN • CLICK MAP TO INSPECT ANY PARCEL</span>
+              </div>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-md text-light-on-surface">
+                Interactive 3D GIS &amp; Cadastral Explorer
+              </h2>
+            </div>
+
+            <!-- India Fly-In Hubs Selector & Quick 3D Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-label-sm text-light-on-surface-variant">INDIA FLY-IN HUBS:</span>
+              <button type="button" onclick="window.flyHubFromExplorer('delhi')" class="hub-chip spike-trigger bg-light-surface-container hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">New Delhi</button>
+              <button type="button" onclick="window.flyHubFromExplorer('mumbai')" class="hub-chip spike-trigger bg-light-surface-container hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Mumbai</button>
+              <button type="button" onclick="window.flyHubFromExplorer('jamshedpur')" class="hub-chip spike-trigger bg-vibrant-lime text-ink border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Jamshedpur</button>
+              <button type="button" onclick="window.flyHubFromExplorer('bengaluru')" class="hub-chip spike-trigger bg-light-surface-container hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Bengaluru</button>
+              <button type="button" onclick="window.flyHubFromExplorer('hyderabad')" class="hub-chip spike-trigger bg-light-surface-container hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Hyderabad</button>
+              <button type="button" onclick="window.flyHubFromExplorer('jaipur')" class="hub-chip spike-trigger bg-light-surface-container hover:bg-vibrant-lime text-light-on-surface border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm cursor-pointer transition-colors">Jaipur</button>
+            </div>
+          </div>
+
+          <!-- 3-Column Interactive GIS Workbench (Transforms seamlessly into Fullscreen Orbit Viewer!) -->
+          <div id="gis-workbench" class="gis-workbench grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+            <!-- Fullscreen Top Floating Bar (Visible only when expanded into Fullscreen Orbit Mode) -->
+            <div id="fullscreen-top-hud" class="fullscreen-top-hud">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-DEFAULT bg-light-primary text-light-on-primary border-2 border-ink flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-display text-title-md text-dark-on-surface leading-none">LAND STACK <span class="text-vibrant-cyan">3D GIS</span></span>
+                  <span class="font-mono text-label-sm text-dark-on-surface-variant">FULLSCREEN ORBIT VIEWER</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="india-hub-select" class="bg-dark-surface-container-high text-dark-on-surface border-2 border-dark-outline rounded-sm px-2.5 py-1.5 font-mono text-label-sm" title="Execute Earth Fly-In to any Region in India">
+                  <option value="">🇮🇳 Orbit Fly to Region...</option>
+                  <option value="jamshedpur" selected>Jamshedpur (Jharkhand Cadastre)</option>
+                  <option value="pune">Pune (Maharashtra Bhu-Naksha)</option>
+                  <option value="mumbai">Mumbai (BKC / Financial Hub)</option>
+                  <option value="delhi">New Delhi (National Capital)</option>
+                  <option value="bengaluru">Bengaluru (Karnataka Bhoomi)</option>
+                  <option value="hyderabad">Hyderabad (Telangana Dharani)</option>
+                  <option value="kolkata">Kolkata (New Town / Bengal)</option>
+                  <option value="jaipur">Jaipur (Rajasthan Apna Khata)</option>
+                  <option value="lucknow">Lucknow (Uttar Pradesh Bhulekh)</option>
+                  <option value="ahmedabad">Ahmedabad (GIFT City / Gujarat)</option>
+                  <option value="chennai">Chennai (OMR Corridor)</option>
+                </select>
+
+                <button id="btn-toggle-3d" type="button" class="btn-toggle active bg-dark-surface-container-high text-dark-on-surface border border-dark-outline rounded-sm px-3 py-1.5 font-mono text-label-sm cursor-pointer">3D Tilt</button>
+                <button id="btn-toggle-extrusions" type="button" class="btn-toggle active bg-dark-surface-container-high text-dark-on-surface border border-dark-outline rounded-sm px-3 py-1.5 font-mono text-label-sm cursor-pointer">3D Parcels</button>
+
+                <button id="btn-earth-flyby" type="button" class="neo-btn bg-vibrant-cyan text-ink border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm inline-flex items-center gap-1.5 cursor-pointer">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">rocket_launch</span>
+                  <span>Earth Fly-In</span>
+                </button>
+
+                <button type="button" onclick="document.getElementById('btn-open-registry')?.click()" class="neo-btn bg-vibrant-lime text-ink border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm inline-flex items-center gap-1 cursor-pointer">
+                  <span>Registry</span>
+                </button>
+
+                <button id="btn-collapse-orbit" type="button" onclick="window.collapseOrbitViewer()" class="neo-btn bg-light-secondary-container text-ink border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm inline-flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">close_fullscreen</span>
+                  <span>Exit Fullscreen</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Left Column (3 cols embedded / Right Floating HUD in Fullscreen): ULPIN Search + All 8 Contextual GIS Layers -->
+            <aside id="gis-sidebar-left" class="gis-sidebar-left lg:col-span-3 flex flex-col gap-gutter-md">
+              <!-- Morphing Search -->
+              <div class="bg-light-surface-container-lowest border-2 border-ink rounded-md p-4 neo-shadow flex flex-col gap-3 relative">
+                <span class="font-mono text-label-sm text-light-on-surface">SEARCH ULPIN OR CITY</span>
+                <div class="ls-form">
+                  <input id="ulpin-search" type="text" class="ls-input" placeholder="IN-JH-8619-2272-001" autocomplete="off">
+                  <span class="ls-label">ULPIN / PLACE</span>
+                  <button id="clear-search" type="button" class="clear-btn" title="Clear">✕</button>
+                  <button id="explorerSearchBtn" type="button" aria-label="Locate parcel on map" onclick="window.submitExplorerSearch()" class="ls-btn spike-trigger">
+                    <span id="explorerSearchIcon" class="material-symbols-outlined ls-btn-icon" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+                <div id="search-suggestions" class="search-suggestions hidden"></div>
+              </div>
+
+              <!-- Contextual GIS Layers (All 8 Real Layers + Basemap Switcher) -->
+              <div class="bg-light-surface-container-lowest border-2 border-ink rounded-md p-4 neo-shadow flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-label-sm text-light-on-surface">CONTEXTUAL GIS LAYERS</span>
+                  <span class="bg-light-primary text-light-on-primary rounded-full px-2 py-0.5 font-mono text-label-sm">8 ACTIVE</span>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-light-secondary-container shrink-0"></span>
+                      Roads &amp; Highways (NH/SH)
+                    </span>
+                    <input type="checkbox" id="layer-roads" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-vibrant-lime shrink-0"></span>
+                      Places &amp; Admin Labels
+                    </span>
+                    <input type="checkbox" id="layer-places" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-light-primary shrink-0"></span>
+                      3D Buildings &amp; Extrusions
+                    </span>
+                    <input type="checkbox" id="layer-buildings" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-vibrant-cyan shrink-0"></span>
+                      Cadastral Boundaries (ULPIN)
+                    </span>
+                    <input type="checkbox" id="layer-parcels" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0"></span>
+                      Land Use &amp; Master Zoning
+                    </span>
+                    <input type="checkbox" id="layer-zoning" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-light-error shrink-0"></span>
+                      AI Construction Alerts
+                    </span>
+                    <input type="checkbox" id="layer-ai-alerts" checked class="rounded border-2 border-ink text-light-error focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0"></span>
+                      Utilities, Setbacks &amp; Grid
+                    </span>
+                    <input type="checkbox" id="layer-utilities" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+
+                  <label class="spike-trigger flex items-center justify-between gap-2 p-2 rounded-sm border-2 border-ink bg-light-surface-container-low cursor-pointer">
+                    <span class="flex items-center gap-2 font-body text-body-sm font-medium text-light-on-surface">
+                      <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
+                      Disputed / Encumbered Plots
+                    </span>
+                    <input type="checkbox" id="layer-disputes" checked class="rounded border-2 border-ink text-light-primary focus:ring-0">
+                  </label>
+                </div>
+
+                <!-- Basemap Switcher -->
+                <div class="pt-2 border-t border-light-outline-variant">
+                  <div class="font-mono text-label-sm text-light-on-surface-variant mb-1.5">BASEMAP PROVIDER</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" class="basemap-btn active" data-style="satellite">Satellite</button>
+                    <button type="button" class="basemap-btn" data-style="hybrid">Hybrid</button>
+                    <button type="button" class="basemap-btn" data-style="dark">Dark DPI</button>
+                  </div>
+                </div>
+
+                <!-- Camera Presets -->
+                <div class="pt-2 border-t border-light-outline-variant">
+                  <div class="font-mono text-label-sm text-light-on-surface-variant mb-1.5">CAMERA PRESETS</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" class="preset-btn active" data-preset="cadastre-zoom">📍 Focus Cadastre</button>
+                    <button type="button" class="preset-btn" data-preset="orbit-view">🌐 360° Orbit</button>
+                    <button type="button" class="preset-btn" data-preset="space-view">🛰️ Space Orbit</button>
+                    <button type="button" class="preset-btn" data-preset="top-down">📐 2D Map</button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Center Column (5 cols embedded / Fullscreen Viewport when clicked): THE REAL MAPLIBRE ORBIT VIEWER -->
+            <section id="orbit-viewer-box" class="orbit-viewer-box lg:col-span-5 flex flex-col">
+              <div class="bg-dark-surface text-dark-on-surface border-2 border-ink rounded-lg neo-shadow-lg overflow-hidden flex flex-col h-full">
+                <!-- Orbit Viewer HUD Header -->
+                <div class="bg-dark-surface-container-high border-b-2 border-ink px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-3 h-3 rounded-full bg-vibrant-lime border border-ink shrink-0"></span>
+                    <span id="mapHubTitle" class="font-mono text-label-sm text-dark-on-surface truncate">ORBIT VIEW: JAMSHEDPUR, JH</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="window.mapZoomDelta(0.8)" aria-label="Zoom in" class="spike-trigger bg-dark-surface-container-highest text-dark-on-surface border border-dark-outline rounded-sm w-7 h-7 flex items-center justify-center cursor-pointer">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                    </button>
+                    <button type="button" onclick="window.mapZoomDelta(-0.8)" aria-label="Zoom out" class="spike-trigger bg-dark-surface-container-highest text-dark-on-surface border border-dark-outline rounded-sm w-7 h-7 flex items-center justify-center cursor-pointer">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                    </button>
+                    <button type="button" onclick="window.expandOrbitViewer()" id="btn-expand-orbit" class="neo-btn spike-trigger bg-vibrant-cyan text-ink border border-ink rounded-sm px-2.5 h-7 font-mono text-label-sm inline-flex items-center gap-1 cursor-pointer" title="Expand Orbit Viewer to Fullscreen with All GIS Layers">
+                      <span class="material-symbols-outlined text-sm" aria-hidden="true">open_in_full</span>
+                      <span>EXPAND</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- MapLibre GL Live 3D Map Container INSIDE Orbit Viewer -->
+                <div id="orbit-viewer-viewport" class="orbit-viewer-viewport relative w-full h-[460px] bg-dark-surface-container-lowest overflow-hidden">
+                  <div id="map" class="map-viewport w-full h-full"></div>
+
+                  <!-- Embedded Mode Expand Prompt Pill (Hidden in Fullscreen) -->
+                  <div id="orbit-expand-pill" onclick="window.expandOrbitViewer()" class="orbit-expand-pill">
+                    <span class="material-symbols-outlined text-title-md text-vibrant-lime" aria-hidden="true">open_in_full</span>
+                    <span class="font-mono text-label-sm text-dark-on-surface">CLICK ORBIT VIEWER TO EXPAND FULLSCREEN &amp; ALL GIS LAYERS</span>
+                  </div>
+
+                  <!-- Bottom Left Telemetry HUD -->
+                  <div class="hud-telemetry-embedded">
+                    <span id="tel-coords" class="font-mono text-label-sm text-vibrant-cyan tabular-nums">86.1924° E, 22.7268° N</span>
+                    <span id="tel-pitch" class="font-mono text-label-sm text-vibrant-lime tabular-nums">58° / 30°</span>
+                    <span id="tel-zoom" class="font-mono text-label-sm text-dark-on-surface tabular-nums">Z:16.3</span>
+                  </div>
+
+                  <!-- Top-Right Legend Pill -->
+                  <div class="absolute top-3 right-3 bg-dark-surface-container border border-dark-outline rounded-sm px-2.5 py-1 flex items-center gap-2 z-10 pointer-events-none">
+                    <span class="w-2.5 h-2.5 rounded-full bg-light-secondary-container"></span>
+                    <span class="font-mono text-label-sm text-dark-on-surface">AI ALERT</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-vibrant-lime ml-1"></span>
+                    <span class="font-mono text-label-sm text-dark-on-surface">CLEAR</span>
+                  </div>
+                </div>
+
+                <!-- Real-Time Location Intelligence Strip (Embedded Footer) -->
+                <div id="orbit-bottom-strip" class="bg-dark-surface-container border-t-2 border-ink p-4 flex flex-col gap-2 shrink-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-label-sm text-vibrant-lime">REAL-TIME LOCATION INTELLIGENCE</span>
+                    <span id="derivedUlpin" class="font-mono text-label-sm text-vibrant-cyan">IN-JH-8619-2272-001</span>
+                  </div>
+                  <p id="reverseGeocodeText" class="font-body text-body-sm text-dark-on-surface-variant">
+                    Sundernagar, East Singhbhum District, Jharkhand • Sovereign Verified Cadastre
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" onclick="window.openRegisterFromStrip()" class="neo-btn spike-trigger bg-vibrant-lime text-ink border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm cursor-pointer">
+                      + Register into ULPIN Directory
+                    </button>
+                    <button type="button" onclick="window.expandOrbitViewer()" class="neo-btn spike-trigger bg-vibrant-cyan text-ink border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm cursor-pointer">
+                      ⛶ Fullscreen 3D Map + Layers
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Right Column (4 cols embedded / Slide-out Drawers in Fullscreen): Unified Land Parcel Dossier & Location Intelligence -->
+            <div id="gis-sidebar-right" class="gis-sidebar-right lg:col-span-4 flex flex-col gap-gutter-md">
+              <!-- Unified Land Parcel Inspector Dossier Card -->
+              <aside id="parcel-inspector" class="parcel-drawer">
+                <div class="neo-shadow-lg bg-light-surface-container-lowest border-2 border-ink rounded-lg p-5 flex flex-col gap-3.5 h-full">
+                  <div class="flex items-start justify-between gap-2 border-b-2 border-ink pb-3">
+                    <div>
+                      <span class="font-mono text-label-sm text-light-primary">UNIFIED LAND PARCEL RECORD</span>
+                      <h3 id="inspector-ulpin" class="font-mono text-title-lg text-light-on-surface font-bold">IN-JH-8619-2272-001</h3>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">
+                        <span id="data-village">Sundernagar, East Singhbhum</span> • <span id="data-area">14,850 m²</span>
+                      </p>
+                    </div>
+                    <button id="close-drawer" class="btn-close-fullscreen hidden" title="Close Panel">✕</button>
+                  </div>
+
+                  <!-- Verification Banner -->
+                  <div id="inspector-badge" class="verification-banner verified">
+                    <div>
+                      <div id="inspector-status-title" class="font-label text-label-lg">Bhu-Aadhaar Verified Title</div>
+                      <div id="inspector-status-sub" class="font-body text-body-sm">Clear title with verified 7/12 RoR records</div>
+                    </div>
+                  </div>
+
+                  <!-- Spatial Attributes Mini Grid -->
+                  <div class="grid grid-cols-2 gap-2 bg-light-surface-container-low border-2 border-ink rounded-sm p-2.5 text-xs">
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">KHASRA / SURVEY</span><strong id="data-survey-no">104/1</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">STATE</span><strong id="data-district">Jharkhand</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">LAND USE</span><strong id="data-landuse">Industrial</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">ZONING</span><strong id="data-zoning">Industrial Belt</strong></div>
+                  </div>
+
+                  <!-- 5 Connected Department Records -->
+                  <div class="flex flex-col gap-2">
+                    <div class="bg-light-surface-container-low border-2 border-ink rounded-sm p-2.5 flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-light-primary">1. REVENUE (7/12 ROR)</span>
+                      <span class="font-body text-body-sm font-semibold text-light-on-surface">
+                        Owner: <span id="data-owner">-</span> • <span id="data-mutation">-</span>
+                      </span>
+                      <span class="font-body text-xs text-light-on-surface-variant" id="data-coowners">-</span>
+                    </div>
+
+                    <div class="bg-light-surface-container-low border-2 border-ink rounded-sm p-2.5 flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-light-secondary">2. REGISTRATION (DEEDS)</span>
+                      <span class="font-body text-body-sm font-semibold text-light-on-surface" id="data-deed">-</span>
+                      <span class="font-body text-xs text-light-on-surface-variant" id="data-mortgage">-</span>
+                    </div>
+
+                    <div class="bg-light-surface-container-low border-2 border-ink rounded-sm p-2.5 flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-light-tertiary">3. MUNICIPAL &amp; ZONING</span>
+                      <span class="font-body text-body-sm font-semibold text-light-on-surface">
+                        Tax: <span id="data-tax-status">-</span> • FAR: <span id="data-far">-</span>
+                      </span>
+                      <span class="font-body text-xs text-light-on-surface-variant" id="data-permit">-</span>
+                    </div>
+
+                    <div id="ai-alert-card" class="bg-light-surface-container-low border-2 border-ink rounded-sm p-2.5 flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-light-error">4. AI ANALYTICS (SENTINEL-2)</span>
+                      <span class="font-body text-body-sm font-semibold text-light-on-surface" id="data-ai-change">-</span>
+                      <span class="font-body text-xs text-light-on-surface-variant">
+                        <span id="data-ai-permit">-</span> • Risk: <span id="data-ai-risk">-</span>
+                      </span>
+                    </div>
+
+                    <div class="bg-dark-surface text-dark-on-surface border-2 border-ink rounded-sm p-2.5 flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-vibrant-cyan">5. TAMPER-EVIDENT AUDIT TRAIL</span>
+                      <span class="font-mono text-label-sm text-dark-on-surface-variant">SHA256: e8b9...41a3 • Verified Live DPI</span>
+                    </div>
+                  </div>
+
+                  <!-- Quick Dossier Action Buttons -->
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button id="btn-focus-parcel" type="button" class="neo-btn spike-trigger bg-light-primary text-light-on-primary border-2 border-ink rounded-DEFAULT px-3 py-1.5 font-label text-label-lg cursor-pointer">
+                      Fly to Parcel
+                    </button>
+                    <button id="btn-export-ror" type="button" class="neo-btn spike-trigger bg-vibrant-lime text-ink border-2 border-ink rounded-DEFAULT px-3 py-1.5 font-label text-label-lg cursor-pointer">
+                      Download RoR
+                    </button>
+                    <button type="button" onclick="window.selectSampleParcel(2)" class="neo-btn spike-trigger bg-light-secondary text-light-on-secondary border-2 border-ink rounded-DEFAULT px-3 py-1.5 font-label text-label-lg cursor-pointer">
+                      AI Alert Plot
+                    </button>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Location Intelligence Drawer (Opens dynamically on any non-parcel click across Earth + Aral Sea sovereign protection) -->
+              <aside id="location-inspector" class="location-drawer closed">
+                <div class="neo-shadow-lg bg-light-surface-container-lowest border-2 border-ink rounded-lg p-5 flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-2 border-b-2 border-ink pb-3">
+                    <div>
+                      <span class="drawer-tag font-mono text-label-sm text-light-primary">INDIA SPATIAL INTELLIGENCE</span>
+                      <h3 id="loc-name" class="font-mono text-title-lg text-light-on-surface font-bold">Location Details</h3>
+                    </div>
+                    <button id="close-loc-drawer" class="neo-btn bg-light-surface-container border-2 border-ink rounded-sm px-2 py-0.5 font-mono text-label-sm cursor-pointer" title="Close Panel">✕</button>
+                  </div>
+
+                  <div class="bg-vibrant-cyan/25 border-2 border-ink rounded-sm p-3">
+                    <div id="loc-main-title" class="font-label text-label-lg text-ink">Inspected Location</div>
+                    <div id="loc-sub-title" class="font-body text-body-sm text-light-on-surface-variant">Real-time reverse-geocoded spatial intelligence</div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btn-loc-flyin" type="button" class="neo-btn bg-vibrant-lime text-ink border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm cursor-pointer">
+                      🚀 Orbit Fly-In Here
+                    </button>
+                    <button id="btn-loc-register" type="button" class="neo-btn bg-light-primary text-light-on-primary border-2 border-ink rounded-sm px-3 py-1.5 font-mono text-label-sm cursor-pointer">
+                      📋 Register into ULPIN
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2 bg-light-surface-container-low border-2 border-ink rounded-sm p-2.5 text-xs">
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">VILLAGE / LOCALITY</span><strong id="loc-village">-</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">TALUK / TEHSIL</span><strong id="loc-tehsil">-</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">DISTRICT &amp; STATE</span><strong id="loc-district-state">-</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">PIN CODE</span><strong id="loc-pincode">-</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">WGS-84 COORDS</span><strong id="loc-coords" class="font-mono">-</strong></div>
+                    <div><span class="font-mono text-label-sm text-light-on-surface-variant block">ELEVATION</span><strong id="loc-elevation">-</strong></div>
+                  </div>
+
+                  <div class="bg-dark-surface text-dark-on-surface border-2 border-ink rounded-sm p-3 flex flex-col gap-1">
+                    <span class="font-mono text-label-sm text-vibrant-cyan">14-DIGIT UNIQUE PARCEL IDENTIFIER</span>
+                    <div id="loc-computed-ulpin" class="font-mono text-title-md text-vibrant-lime font-bold">IN-XX-0000-0000-000</div>
+                    <div class="computed-expl font-body text-xs text-dark-on-surface-variant">Derived from 14-character geocoded bounding box centroid coordinates complying with DILRMP.</div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Team Work Distribution (6 Members) -->
+      <section id="team" class="py-section bg-light-surface">
+        <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-tertiary">CAPSTONE SQUAD • 6 TRACKS</span>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+                Team Work Distribution
+              </h2>
+            </div>
+            <div class="bg-dark-surface text-dark-on-surface border-2 border-ink rounded-DEFAULT px-4 py-2 font-mono text-label-sm neo-shadow">
+              RUN: python -m http.server 3000
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-5 flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-primary">MEMBER 1 • FULL-STACK</span>
+              <h3 class="font-title text-title-md text-light-on-surface">Frontend GIS &amp; Citizen Portal</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">MapLibre 3D map viewer, parcel detail panel, ULPIN search, and citizen self-service UI.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-5 flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-secondary">MEMBER 2 • FULL-STACK</span>
+              <h3 class="font-title text-title-md text-light-on-surface">Backend API &amp; Integration</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Central API Gateway, ULPIN service, schema mapper, and mock REST APIs for 6 departments.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-5 flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-tertiary">MEMBER 3 • FULL-STACK</span>
+              <h3 class="font-title text-title-md text-light-on-surface">Geospatial DB &amp; Data Eng.</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">PostGIS spatial schema, ETL pipeline, ULPIN centroid simulation, and vector tile server.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-5 flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-primary">MEMBER 4 • FULL-STACK</span>
+              <h3 class="font-title text-title-md text-light-on-surface">Officer Dashboard &amp; Security</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">OAuth2/OIDC auth, Role-Based Access Control, multi-dept workflow, tamper-evident audit logs.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-5 flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-secondary">MEMBER 5 • AI / ML</span>
+              <h3 class="font-title text-title-md text-light-on-surface">Geospatial AI/ML Analytics</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Satellite change detection (U-Net), unauthorized construction alerts, spatial risk scoring.</p>
+            </article>
+
+            <article class="neo-shadow bg-light-surface-container-lowest border-2 border-ink rounded-md p-5 flex flex-col gap-2">
+              <span class="font-mono text-label-sm text-light-tertiary">MEMBER 6 • CLOUD</span>
+              <h3 class="font-title text-title-md text-light-on-surface">DevOps &amp; Cloud Infrastructure</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Docker containers, Kubernetes orchestration, CI/CD, object storage, Prometheus/Grafana.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark-surface text-dark-on-surface border-t-2 border-ink py-8">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <span class="font-display text-title-md text-dark-on-surface">LAND STACK • DILRMP 3.0 / BHU-AADHAAR</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant">Department of Land Resources (DoLR), Government of India • Applied Research Prototype</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="bg-vibrant-lime text-ink border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm">SDG 16</span>
+          <span class="bg-vibrant-cyan text-ink border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm">SDG 9</span>
+          <span class="bg-light-secondary-container text-ink border-2 border-ink rounded-full px-3 py-1 font-mono text-label-sm">SDG 11</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Existing ULPIN Registry Modal Section (Preserved completely) -->
+  <div id="ulpin-registry-modal" class="registry-modal-backdrop hidden">
+    <div class="registry-modal-window">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-badge">BHU-AADHAAR NATIONAL DIRECTORY</div>
+          <h2 class="modal-title">Existing Land Parcels &amp; ULPIN Registry</h2>
+          <p class="modal-sub">Unified Parcel Records Across Indian States with Direct 3D Earth Orbit Fly-In &amp; RoR Inspection</p>
+        </div>
+        <button id="close-registry-modal" class="btn-close-modal" title="Close Registry">✕</button>
+      </div>
+
+      <div class="registry-kpi-ribbon">
+        <div class="kpi-card">
+          <span class="kpi-num" id="kpi-total">15</span>
+          <span class="kpi-text">Total Indexed ULPINs</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-num ok" id="kpi-verified">10</span>
+          <span class="kpi-text">Clear Titles (RoR Clean)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-num alert" id="kpi-alerts">2</span>
+          <span class="kpi-text">AI Construction Alerts</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-num accent" id="kpi-area">86.4 Ha</span>
+          <span class="kpi-text">Total Land Area Indexed</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-num" id="kpi-states">8</span>
+          <span class="kpi-text">States Represented</span>
+        </div>
+      </div>
+
+      <div class="registry-filters">
+        <select id="filter-state" class="filter-select">
+          <option value="">All States (India)</option>
+          <option value="Jharkhand">Jharkhand</option>
+          <option value="Maharashtra">Maharashtra</option>
+          <option value="Karnataka">Karnataka</option>
+          <option value="Delhi">Delhi NCR</option>
+          <option value="Telangana">Telangana</option>
+          <option value="Uttar Pradesh">Uttar Pradesh</option>
+          <option value="Rajasthan">Rajasthan</option>
+          <option value="Gujarat">Gujarat</option>
         </select>
+
+        <select id="filter-status" class="filter-select">
+          <option value="">All Verification Statuses</option>
+          <option value="verified">Bhu-Aadhaar Verified</option>
+          <option value="unauthorized_alert">AI Construction Alert</option>
+          <option value="disputed">Title Under Dispute</option>
+          <option value="government">Government Asset</option>
+        </select>
+
+        <select id="filter-landuse" class="filter-select">
+          <option value="">All Land Uses</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Industrial">Industrial</option>
+          <option value="Agricultural">Agricultural</option>
+          <option value="Residential">Residential</option>
+          <option value="Government">Government / Utility</option>
+          <option value="Forest">Forest / Eco-Zone</option>
+        </select>
+
+        <input type="text" id="filter-keyword" class="filter-input" placeholder="Search by ULPIN, Owner, Survey No, Village...">
       </div>
 
-      <!-- Universal Earth Fly-In -->
-      <button id="btn-earth-flyby" class="btn-primary" title="Cinematic Earth Fly-In from space orbit to current location">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-          <path d="M2 12h20"></path>
-        </svg>
-        <span>Earth Fly-In</span>
-      </button>
-
-      <div class="view-toggles">
-        <button id="btn-toggle-3d" class="btn-toggle active" title="Toggle 3D Pitch and Terrain Elevation">3D Tilt</button>
-        <button id="btn-toggle-extrusions" class="btn-toggle active" title="Toggle 3D Parcel Height Extrusion">3D Parcels</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="main-container">
-    <!-- Map Container -->
-    <div id="map" class="map-viewport"></div>
-
-    <!-- HUD Overlay Top-Right (Layers & Controls) -->
-    <aside class="gis-hud hud-top-right">
-      <div class="hud-card">
-        <div class="hud-header">
-          <div class="hud-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-            </svg>
-            <span>GIS Thematic Layers</span>
-          </div>
-          <span class="pulse-indicator" title="Live Synced"></span>
-        </div>
-
-        <div class="layer-list">
-          <!-- Contextual Layers (Roads, Places, 3D Buildings) -->
-          <label class="layer-item">
-            <input type="checkbox" id="layer-roads" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">Roads & National Highways (NH/SH)</span>
-            <span class="layer-color road-color"></span>
-          </label>
-
-          <label class="layer-item">
-            <input type="checkbox" id="layer-places" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">Places, Cities & Admin Labels</span>
-            <span class="layer-color place-color"></span>
-          </label>
-
-          <label class="layer-item">
-            <input type="checkbox" id="layer-buildings" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">3D Buildings & Urban Extrusions</span>
-            <span class="layer-color building-color"></span>
-          </label>
-
-          <!-- Land Governance Layers -->
-          <label class="layer-item">
-            <input type="checkbox" id="layer-parcels" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">Cadastral Boundaries (ULPIN)</span>
-            <span class="layer-color parcel-stroke"></span>
-          </label>
-
-          <label class="layer-item">
-            <input type="checkbox" id="layer-zoning" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">Land Use & Master Plan Zoning</span>
-            <span class="layer-color zoning-color"></span>
-          </label>
-
-          <label class="layer-item">
-            <input type="checkbox" id="layer-ai-alerts" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">AI Unauthorized Construction Alerts</span>
-            <span class="layer-color ai-color"></span>
-          </label>
-
-          <label class="layer-item">
-            <input type="checkbox" id="layer-utilities" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">Utilities, Setbacks & Power Grid</span>
-            <span class="layer-color utility-color"></span>
-          </label>
-
-          <label class="layer-item">
-            <input type="checkbox" id="layer-disputes" checked>
-            <span class="custom-chk"></span>
-            <span class="layer-label">Disputed / Encumbered Parcels</span>
-            <span class="layer-color dispute-color"></span>
-          </label>
-        </div>
-
-        <div class="basemap-selector">
-          <div class="basemap-title">Basemap Provider</div>
-          <div class="basemap-options">
-            <button class="basemap-btn active" data-style="satellite">Satellite (Earth)</button>
-            <button class="basemap-btn" data-style="hybrid">Hybrid</button>
-            <button class="basemap-btn" data-style="dark">Dark DPI</button>
-          </div>
-        </div>
+      <div class="registry-table-container">
+        <table class="registry-table">
+          <thead>
+            <tr>
+              <th>ULPIN (Bhu-Aadhaar)</th>
+              <th>Survey / Gat</th>
+              <th>Owner (Khatedar)</th>
+              <th>Village, District, State</th>
+              <th>Area</th>
+              <th>Land Classification</th>
+              <th>Title Status</th>
+              <th>3D Navigation</th>
+            </tr>
+          </thead>
+          <tbody id="registry-table-body"></tbody>
+        </table>
       </div>
 
-      <!-- Camera Presets -->
-      <div class="hud-card location-presets">
-        <div class="hud-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-          </svg>
-          <span>Camera Navigation</span>
+      <div class="registry-footer">
+        <div class="footer-note">
+          💡 Pro Tip: Click <strong>"🚀 Earth Fly-In"</strong> on any row to trigger an orbital camera descent from outer space down to that specific parcel in India!
         </div>
-        <div class="preset-buttons">
-          <button class="preset-btn active" data-preset="cadastre-zoom">📍 Focus Cadastre</button>
-          <button class="preset-btn" data-preset="orbit-view">🌐 360° Orbit View</button>
-          <button class="preset-btn" data-preset="space-view">🛰️ Space Orbit</button>
-          <button class="preset-btn" data-preset="top-down">📐 2D Cadastral Map</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Map Info Bar (Bottom-Left) -->
-    <div class="hud-telemetry">
-      <div class="telemetry-item">
-        <span class="tel-label">Coordinates:</span>
-        <span id="tel-coords" class="tel-value">86.1924° E, 22.7268° N</span>
-      </div>
-      <div class="telemetry-item">
-        <span class="tel-label">Pitch / Bearing:</span>
-        <span id="tel-pitch" class="tel-value">60° / 35°</span>
-      </div>
-      <div class="telemetry-item">
-        <span class="tel-label">Zoom Level:</span>
-        <span id="tel-zoom" class="tel-value">16.4</span>
-      </div>
-      <div class="telemetry-item">
-        <span class="tel-label">TRL Level:</span>
-        <span class="tel-value badge-trl">TRL 4 Prototype</span>
-      </div>
-    </div>
-
-    <!-- Land Detail Side Inspector Drawer -->
-    <aside id="parcel-inspector" class="parcel-drawer closed">
-      <div class="drawer-header">
-        <div class="drawer-title-group">
-          <span class="drawer-tag">UNIFIED LAND PARCEL RECORD</span>
-          <h2 id="inspector-ulpin" class="ulpin-heading">Select a Parcel</h2>
-        </div>
-        <button id="close-drawer" class="btn-close" title="Close Panel">✕</button>
+        <button id="btn-toggle-mint-form" class="btn-primary">
+          + Register / Mint New ULPIN
+        </button>
       </div>
 
-      <div class="drawer-content">
-        <!-- Verification Banner -->
-        <div id="inspector-badge" class="verification-banner verified">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-          <div>
-            <div id="inspector-status-title" class="banner-title">Bhu-Aadhaar Verified Title</div>
-            <div id="inspector-status-sub" class="banner-sub">Clear title with no active injunctions</div>
-          </div>
+      <div id="mint-ulpin-panel" class="mint-panel hidden">
+        <div class="mint-header">
+          <h4>Register New Parcel &amp; Generate Standard ULPIN</h4>
+          <span class="mint-sub">Complies with Department of Land Resources (DoLR) centroid geocoding standard</span>
         </div>
-
-        <!-- 3D Actions -->
-        <div class="inspector-quick-actions">
-          <button id="btn-focus-parcel" class="action-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6Z"/></svg>
-            Fly to Parcel
-          </button>
-          <button id="btn-export-ror" class="action-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download RoR (7/12)
-          </button>
-        </div>
-
-        <!-- Section: Essential Spatial Attributes -->
-        <div class="inspector-section">
-          <h3 class="section-title">Spatial & Cadastral Attributes</h3>
-          <div class="data-grid">
-            <div class="data-item">
-              <span class="label">Survey / Khasra No.</span>
-              <span id="data-survey-no" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Parcel Area</span>
-              <span id="data-area" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Village / Tehsil</span>
-              <span id="data-village" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">District / State</span>
-              <span id="data-district" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Current Land Use</span>
-              <span id="data-landuse" class="val highlight">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Zoning Master Plan</span>
-              <span id="data-zoning" class="val">-</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section: Interoperable Department Records (Mock APIs) -->
-        <div class="inspector-section">
-          <h3 class="section-title">Connected Department Records</h3>
-
-          <!-- Revenue Accordion -->
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-name">
-                <span class="dept-pill revenue">Revenue (RoR)</span>
-                <span>Ownership & Mutations</span>
-              </div>
-              <span id="dept-rev-badge" class="status-badge ok">Clean</span>
-            </div>
-            <div class="dept-body">
-              <div class="field-row"><span>Primary Owner:</span><strong id="data-owner">-</strong></div>
-              <div class="field-row"><span>Co-Owners:</span><span id="data-coowners">-</span></div>
-              <div class="field-row"><span>Last Mutation Date:</span><span id="data-mutation">-</span></div>
-            </div>
-          </div>
-
-          <!-- Registration Accordion -->
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-name">
-                <span class="dept-pill reg">Registration</span>
-                <span>Deeds & Encumbrance</span>
-              </div>
-              <span id="dept-reg-badge" class="status-badge ok">No Lien</span>
-            </div>
-            <div class="dept-body">
-              <div class="field-row"><span>Registered Deed No:</span><span id="data-deed">-</span></div>
-              <div class="field-row"><span>Mortgage / Bank Lien:</span><span id="data-mortgage">-</span></div>
-            </div>
-          </div>
-
-          <!-- Municipal & Tax -->
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-name">
-                <span class="dept-pill muni">Municipal & Tax</span>
-                <span>Permits & Assessment</span>
-              </div>
-              <span id="dept-tax-badge" class="status-badge ok">Paid</span>
-            </div>
-            <div class="dept-body">
-              <div class="field-row"><span>Property Tax Status:</span><span id="data-tax-status">-</span></div>
-              <div class="field-row"><span>Building Permit:</span><span id="data-permit">-</span></div>
-              <div class="field-row"><span>Max Permissible FAR:</span><span id="data-far">-</span></div>
-            </div>
-          </div>
-
-          <!-- AI Change Detection & Decision Support (Member 5) -->
-          <div id="ai-alert-card" class="dept-card ai-card">
-            <div class="dept-header">
-              <div class="dept-name">
-                <span class="dept-pill ai">AI Analytics</span>
-                <span>Satellite Change & Hazard</span>
-              </div>
-              <span id="dept-ai-badge" class="status-badge alert">Alert</span>
-            </div>
-            <div class="dept-body">
-              <div class="field-row"><span>Satellite Change Mask:</span><strong id="data-ai-change">-</strong></div>
-              <div class="field-row"><span>Permit Cross-Check:</span><span id="data-ai-permit">-</span></div>
-              <div class="field-row"><span>Spatial Risk Score:</span><span id="data-ai-risk">-</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Audit Trail (Member 4 Security) -->
-        <div class="inspector-section">
-          <h3 class="section-title">Tamper-Evident Audit Log (DPI)</h3>
-          <div class="audit-stream">
-            <div class="audit-entry">
-              <div class="audit-dot"></div>
-              <div class="audit-detail">
-                <div class="audit-time">Just now</div>
-                <div class="audit-action">Citizen Query via Web GIS 3D Viewer</div>
-                <div class="audit-hash">Sha256: e8b9...41a3</div>
-              </div>
-            </div>
-            <div class="audit-entry">
-              <div class="audit-dot"></div>
-              <div class="audit-detail">
-                <div class="audit-time">3 days ago</div>
-                <div class="audit-action">Automated Satellite Sentinel-2 LULC Refresh</div>
-                <div class="audit-hash">Sha256: 34fc...881c</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Location Intelligence Drawer (Appears when clicking anywhere on India map) -->
-    <aside id="location-inspector" class="location-drawer closed">
-      <div class="drawer-header">
-        <div class="drawer-title-group">
-          <span class="drawer-tag">INDIA SPATIAL INTELLIGENCE</span>
-          <h2 id="loc-name" class="ulpin-heading">Location Details</h2>
-        </div>
-        <button id="close-loc-drawer" class="btn-close" title="Close Panel">✕</button>
-      </div>
-
-      <div class="drawer-content">
-        <div class="location-banner">
-          <div class="loc-badge-icon">📍</div>
-          <div>
-            <div id="loc-main-title" class="banner-title">Inspected Location</div>
-            <div id="loc-sub-title" class="banner-sub">Real-time cadastral and reverse-geocoded spatial intelligence</div>
-          </div>
-        </div>
-
-        <div class="inspector-quick-actions">
-          <button id="btn-loc-flyin" class="action-btn primary-action">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6Z"/></svg>
-            🚀 Orbit Fly-In Here
-          </button>
-          <button id="btn-loc-register" class="action-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            📋 Register into ULPIN Directory
-          </button>
-        </div>
-
-        <!-- Geographic Attributes -->
-        <div class="inspector-section">
-          <h3 class="section-title">Geographic & Administrative Hierarchy</h3>
-          <div class="data-grid">
-            <div class="data-item">
-              <span class="label">Village / Town / Locality</span>
-              <span id="loc-village" class="val highlight">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Taluk / Tehsil</span>
-              <span id="loc-tehsil" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">District & State</span>
-              <span id="loc-district-state" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Postal PIN Code</span>
-              <span id="loc-pincode" class="val">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Coordinates (WGS-84)</span>
-              <span id="loc-coords" class="val font-mono">-</span>
-            </div>
-            <div class="data-item">
-              <span class="label">Estimated Elevation</span>
-              <span id="loc-elevation" class="val">-</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Computed Standard ULPIN -->
-        <div class="inspector-section">
-          <h3 class="section-title">Standard Bhu-Aadhaar ULPIN (DoLR Formula)</h3>
-          <div class="computed-ulpin-card">
-            <div class="ulpin-meta-tag">14-DIGIT UNIQUE PARCEL IDENTIFIER</div>
-            <div id="loc-computed-ulpin" class="computed-code">IN-XX-0000-0000-000</div>
-            <div class="computed-expl">Derived from 14-character geocoded bounding box centroid coordinates complying with Digital India Land Records Modernization Programme (DILRMP).</div>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Existing ULPIN Registry Modal Section -->
-    <div id="ulpin-registry-modal" class="registry-modal-backdrop hidden">
-      <div class="registry-modal-window">
-        <!-- Modal Header -->
-        <div class="modal-header">
-          <div class="modal-title-group">
-            <div class="modal-badge">BHU-AADHAAR NATIONAL DIRECTORY</div>
-            <h2 class="modal-title">Existing Land Parcels & ULPIN Registry</h2>
-            <p class="modal-sub">Unified Parcel Records Across Indian States with Direct 3D Earth Orbit Fly-In & RoR Inspection</p>
-          </div>
-          <button id="close-registry-modal" class="btn-close-modal" title="Close Registry">✕</button>
-        </div>
-
-        <!-- KPI Metrics Ribbon -->
-        <div class="registry-kpi-ribbon">
-          <div class="kpi-card">
-            <span class="kpi-num" id="kpi-total">15</span>
-            <span class="kpi-text">Total Indexed ULPINs</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-num ok" id="kpi-verified">10</span>
-            <span class="kpi-text">Clear Titles (RoR Clean)</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-num alert" id="kpi-alerts">2</span>
-            <span class="kpi-text">AI Construction Alerts</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-num info" id="kpi-area">86.4 Ha</span>
-            <span class="kpi-text">Total Land Area Indexed</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-num" id="kpi-states">8</span>
-            <span class="kpi-text">States Represented</span>
-          </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="registry-controls-bar">
-          <div class="filter-group">
-            <select id="filter-state" class="registry-select">
-              <option value="">All States (India)</option>
-              <option value="Jharkhand">Jharkhand</option>
-              <option value="Maharashtra">Maharashtra</option>
-              <option value="Karnataka">Karnataka</option>
-              <option value="Uttar Pradesh">Uttar Pradesh</option>
-              <option value="Telangana">Telangana</option>
-              <option value="Rajasthan">Rajasthan</option>
-              <option value="Gujarat">Gujarat</option>
-              <option value="Delhi">Delhi NCR</option>
+        <form id="form-mint-ulpin" class="mint-grid">
+          <div class="form-group">
+            <label>State</label>
+            <select id="mint-state" required>
+              <option value="Maharashtra">Maharashtra (MH)</option>
+              <option value="Jharkhand">Jharkhand (JH)</option>
+              <option value="Karnataka">Karnataka (KA)</option>
+              <option value="Uttar Pradesh">Uttar Pradesh (UP)</option>
+              <option value="Telangana">Telangana (TG)</option>
+              <option value="Rajasthan">Rajasthan (RJ)</option>
+              <option value="Gujarat">Gujarat (GJ)</option>
+              <option value="Delhi">Delhi (DL)</option>
             </select>
-
-            <select id="filter-status" class="registry-select">
-              <option value="">All Verification Statuses</option>
-              <option value="verified">Verified Clean Title</option>
-              <option value="unauthorized_alert">AI Construction Alert</option>
-              <option value="disputed">Court Injunction / Dispute</option>
-              <option value="government">Government / State Asset</option>
-            </select>
-
-            <select id="filter-landuse" class="registry-select">
-              <option value="">All Land Uses</option>
+          </div>
+          <div class="form-group">
+            <label>District &amp; Village</label>
+            <input type="text" id="mint-district" placeholder="e.g. Pune, Haveli" required>
+          </div>
+          <div class="form-group">
+            <label>Survey / Khasra / Gat No.</label>
+            <input type="text" id="mint-survey" placeholder="e.g. 142/3-B" required>
+          </div>
+          <div class="form-group">
+            <label>Owner (Khatedar) Name</label>
+            <input type="text" id="mint-owner" placeholder="e.g. Rajesh Patil &amp; Co." required>
+          </div>
+          <div class="form-group">
+            <label>Coordinates (Lng, Lat)</label>
+            <input type="text" id="mint-coords" placeholder="e.g. 73.7180, 18.5910" required>
+          </div>
+          <div class="form-group">
+            <label>Area (Sqm / Acres)</label>
+            <input type="text" id="mint-area" placeholder="e.g. 5,200 m² (1.28 Acres)" required>
+          </div>
+          <div class="form-group">
+            <label>Land Use</label>
+            <select id="mint-landuse">
               <option value="Agricultural">Agricultural</option>
-              <option value="Commercial">Commercial / Retail</option>
+              <option value="Commercial">Commercial</option>
               <option value="Industrial">Industrial</option>
               <option value="Residential">Residential</option>
-              <option value="Forest">Green Belt / Forest</option>
             </select>
           </div>
-
-          <div class="search-filter-box">
-            <input type="text" id="filter-keyword" placeholder="Search by ULPIN, Owner, Survey No, Village...">
+          <div class="form-group form-actions">
+            <button type="submit" class="btn-primary">Generate &amp; Save into Registry</button>
           </div>
-        </div>
-
-        <!-- ULPIN Registry Table -->
-        <div class="registry-table-container">
-          <table class="registry-table">
-            <thead>
-              <tr>
-                <th>ULPIN (Bhu-Aadhaar)</th>
-                <th>Survey / Gat</th>
-                <th>Owner (Khatedar)</th>
-                <th>Village, District, State</th>
-                <th>Area</th>
-                <th>Land Classification</th>
-                <th>Title Status</th>
-                <th>3D Navigation</th>
-              </tr>
-            </thead>
-            <tbody id="registry-table-body">
-              <!-- Dynamically populated by app.js -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Registration Tool Drawer / Tab -->
-        <div class="registry-footer">
-          <div class="registry-footer-tip">
-            💡 <strong>Pro Tip:</strong> Click <strong>"🚀 Earth Fly-In"</strong> on any row to trigger an orbital camera descent from outer space down to that specific parcel in India!
-          </div>
-          <button id="btn-toggle-mint-form" class="btn-primary-sm">
-            <span>➕ Register / Mint New ULPIN</span>
-          </button>
-        </div>
-
-        <!-- Mint New ULPIN Inline Form (Collapsible) -->
-        <div id="mint-ulpin-panel" class="mint-panel hidden">
-          <div class="mint-header">
-            <h4>Register New Parcel & Generate Standard ULPIN</h4>
-            <span class="mint-sub">Complies with Department of Land Resources (DoLR) centroid geocoding standard</span>
-          </div>
-          <form id="form-mint-ulpin" class="mint-grid">
-            <div class="form-group">
-              <label>State</label>
-              <select id="mint-state" required>
-                <option value="Maharashtra">Maharashtra (MH)</option>
-                <option value="Jharkhand">Jharkhand (JH)</option>
-                <option value="Karnataka">Karnataka (KA)</option>
-                <option value="Uttar Pradesh">Uttar Pradesh (UP)</option>
-                <option value="Telangana">Telangana (TG)</option>
-                <option value="Rajasthan">Rajasthan (RJ)</option>
-                <option value="Gujarat">Gujarat (GJ)</option>
-                <option value="Delhi">Delhi (DL)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>District & Village</label>
-              <input type="text" id="mint-district" placeholder="e.g. Pune, Haveli" required>
-            </div>
-            <div class="form-group">
-              <label>Survey / Khasra / Gat No.</label>
-              <input type="text" id="mint-survey" placeholder="e.g. 142/3-B" required>
-            </div>
-            <div class="form-group">
-              <label>Owner (Khatedar) Name</label>
-              <input type="text" id="mint-owner" placeholder="e.g. Rajesh Patil & Co." required>
-            </div>
-            <div class="form-group">
-              <label>Coordinates (Lng, Lat)</label>
-              <input type="text" id="mint-coords" placeholder="e.g. 73.7180, 18.5910" required>
-            </div>
-            <div class="form-group">
-              <label>Area (Sqm / Acres)</label>
-              <input type="text" id="mint-area" placeholder="e.g. 5,200 m² (1.28 Acres)" required>
-            </div>
-            <div class="form-group">
-              <label>Land Use</label>
-              <select id="mint-landuse">
-                <option value="Agricultural">Agricultural</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Industrial">Industrial</option>
-                <option value="Residential">Residential</option>
-              </select>
-            </div>
-            <div class="form-group form-actions">
-              <button type="submit" class="btn-primary">Generate & Save into Registry</button>
-            </div>
-          </form>
-        </div>
+        </form>
       </div>
     </div>
+  </div>
 
-    <!-- Initial Space Flyby Intro Banner (Dismissible) -->
-    <div id="intro-toast" class="intro-toast">
-      <div class="intro-icon">🛰️</div>
-      <div class="intro-content">
-        <h4>Land Stack 3D Interactive Viewer</h4>
-        <p>Interactive 3D Cadastre built with MapLibre GL 3D. Click any land parcel to view unified records or click <strong>"Earth Fly-In"</strong> to replay the cinematic zoom from space!</p>
-      </div>
-      <button id="dismiss-toast" class="btn-dismiss">Got It</button>
-    </div>
-  </main>
+  <!-- Three.js & GLTF 3D Loader -->
+  <script src="assets/vendor/three.min.js"></script>
+  <script src="assets/vendor/GLTFLoader.js"></script>
 
   <!-- MapLibre GL JS -->
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="assets/vendor/maplibre-gl.js"></script>
+
   <!-- Application JS -->
-  <script src="assets/js/app.js?v=5"></script>
+  <script src="assets/js/app.js?v=7"></script>
+  <!-- 3D Toy Paper Globe Stage Controller -->
+  <script src="assets/js/earth-landing.js?v=2"></script>
 </body>
 </html>
